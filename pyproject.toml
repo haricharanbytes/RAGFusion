@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ragfusion"
+version = "0.1.0"
+description = "Multimodal RAG platform: PDF, image, audio and video retrieval with hybrid search, reranking, grounded generation and benchmarking."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Config and schemas
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-dotenv>=1.0",
+
+    # LLM access (Groq / OpenRouter both expose OpenAI-compatible APIs)
+    "openai>=1.40",
+    "tenacity>=8.3",
+
+    # Vector store
+    "qdrant-client>=1.10",
+
+    # Local models: text/sparse embeddings, image embeddings, reranker
+    "torch>=2.3",
+    "transformers>=4.44",
+    "sentence-transformers>=3.0",
+    "FlagEmbedding>=1.2.10",
+
+    # Ingestion: PDF, OCR, images, audio, video
+    "pymupdf>=1.24",
+    "rapidocr-onnxruntime>=1.3",
+    "pillow>=10.3",
+    "faster-whisper>=1.0",
+    "scenedetect[opencv-headless]>=0.6.4",
+
+    # Serving and CLI
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "typer>=0.12",
+    "rich>=13.7",
+
+    # Utilities
+    "numpy>=1.26",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# Benchmarking against public datasets
+eval = [
+    "datasets>=2.20",
+    "beir>=2.0",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+mmrag = "mmrag.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mmrag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
